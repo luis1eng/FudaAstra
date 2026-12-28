@@ -1,7 +1,7 @@
 # Builds FudaAstra for Windows (mpv included) and Linux.
 # - On every push: tests on Linux, then the Windows installer and portable zip, and the Linux .deb and .tar.gz
 #   (kept as artifacts of the run).
-# - On a tag such as v1.0.0: also creates a draft release with those files, to review and publish by hand.
+# - On a tag such as v1.0.0: also creates a draft release with those files and SHA256SUMS.txt, to review and publish by hand.
 name: Build
 
 on:
@@ -38,8 +38,6 @@ jobs:
   windows:
     needs: tests
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -75,21 +73,11 @@ jobs:
           path: |
             dist/*.zip
             dist/*.exe
-      - name: Draft release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          files: |
-            dist/*.zip
-            dist/*.exe
 
   linux:
     needs: tests
     # The oldest supported Ubuntu, so the program also runs on older distributions (glibc)
     runs-on: ubuntu-22.04
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: System packages
@@ -110,11 +98,26 @@ jobs:
           path: |
             dist/*.deb
             dist/*.tar.gz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        # Fails if any of the four kinds of file is missing
+        run: |
+          cd dist
+          sha256sum *.exe *.zip *.deb *.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Draft release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: |
-            dist/*.deb
-            dist/*.tar.gz
+          files: dist/*
