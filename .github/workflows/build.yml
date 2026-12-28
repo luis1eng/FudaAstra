@@ -1,0 +1,120 @@
+# Builds FudaAstra for Windows (mpv included) and Linux.
+# - On every push: tests on Linux, then the Windows installer and portable zip, and the Linux .deb and .tar.gz
+#   (kept as artifacts of the run).
+# - On a tag such as v1.0.0: also creates a draft release with those files, to review and publish by hand.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libdbus-1-dev libxkbcommon-dev mpv ffmpeg
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test library
+        run: node scripts/fixtures.mjs "$RUNNER_TEMP/melo-fix/musica"
+      - name: Tests
+        env:
+          MELO_FIXTURES: ${{ runner.temp }}/melo-fix/musica
+        run: cargo test
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download mpv (pinned version, checksum verified)
+        run: node scripts/get-mpv.mjs
+      - name: Build FudaAstra
+        shell: pwsh
+        run: |
+          # Paths of the build machine are left out of the program
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=~ --remap-path-prefix=$env:GITHUB_WORKSPACE=."
+          cargo build --release --locked
+      - name: Portable zip and installer
+        shell: pwsh
+        run: |
+          $v = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          New-Item -ItemType Directory -Force dist/FudaAstra/mpv | Out-Null
+          Copy-Item target/release/FudaAstra.exe dist/FudaAstra/FudaAstra.exe
+          Copy-Item vendor/mpv/mpv.exe, vendor/mpv/LICENSE-mpv.txt, vendor/mpv/GPL-2.0.txt, vendor/mpv/GPL-3.0.txt dist/FudaAstra/mpv/
+          Copy-Item README.txt dist/FudaAstra/
+          Copy-Item LICENSE dist/FudaAstra/LICENSE.txt
+          Copy-Item THIRD-PARTY-LICENSES.txt dist/FudaAstra/
+          Compress-Archive -Path dist/FudaAstra -DestinationPath "dist/FudaAstra-$v-portable.zip" -Force
+          choco install nsis -y --no-progress
+          & "C:\Program Files (x86)\NSIS\makensis.exe" "-DVERSION=$v" "-DSRC=..\dist\FudaAstra" "-DOUT=..\dist\FudaAstra-$v-setup.exe" installer\fudaastra.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FudaAstra-Windows
+          path: |
+            dist/*.zip
+            dist/*.exe
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*.zip
+            dist/*.exe
+
+  linux:
+    needs: tests
+    # The oldest supported Ubuntu, so the program also runs on older distributions (glibc)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libdbus-1-dev libxkbcommon-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build FudaAstra
+        env:
+          RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=. --remap-path-prefix=/home/runner=~
+        run: cargo build --release --locked
+      - name: Packages
+        run: scripts/package-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FudaAstra-Linux
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*.deb
+            dist/*.tar.gz
