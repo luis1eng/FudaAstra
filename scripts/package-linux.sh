@@ -42,7 +42,7 @@ Depends: mpv, libc6, libdbus-1-3, libxkbcommon0, libxkbcommon-x11-0, libx11-6, l
 Installed-Size: $size
 Maintainer: luis1eng
 Homepage: https://github.com/luis1eng
-Description: Music player for the music on your computer
+Description: Local music player
  Plays almost any audio format at full quality, with synced lyrics,
  playlists, favorites, equalizer and a mini player.
 CTRL
