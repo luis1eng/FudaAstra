@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=FudaAstra
+GenericName=Music player
+GenericName[es]=Reproductor de música
+Comment=Play the music on your computer
+Comment[es]=Reproduce la música de tu equipo
+Exec=fudaastra %F
+Icon=fudaastra
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;audio;lyrics;flac;mp3;
+MimeType=audio/mpeg;audio/mp3;audio/x-mp3;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/wav;audio/x-wav;audio/x-aiff;audio/aac;audio/mp4;audio/x-m4a;audio/x-ms-wma;audio/x-ape;audio/x-wavpack;audio/x-tta;audio/x-musepack;audio/x-matroska;audio/x-dsf;audio/x-dff;audio/x-speex;audio/ac3;audio/x-caf;
+StartupWMClass=FudaAstra
