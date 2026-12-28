@@ -103,7 +103,7 @@ jobs:
           RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=. --remap-path-prefix=/home/runner=~
         run: cargo build --release --locked
       - name: Packages
-        run: scripts/package-linux.sh
+        run: bash scripts/package-linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: FudaAstra-Linux
