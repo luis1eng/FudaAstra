@@ -1,0 +1,75 @@
+[package]
+name = "fudaastra"
+version = "1.0.0"
+description = "A music player for the music on your computer"
+license = "GPL-3.0-only"
+authors = ["luis1eng"]
+homepage = "https://github.com/luis1eng"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "fudaastra"
+path = "src/lib.rs"
+
+[[bin]]
+name = "FudaAstra"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["wgpu", "glow", "default_fonts", "x11", "wayland", "clipboard", "accesskit", "persistence"] }
+egui = "0.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util", "net", "fs"] }
+lofty = "0.26"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif"] }
+resvg = { version = "0.51", default-features = false }
+walkdir = "2"
+rayon = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+sha1_smol = "1"
+rand = "0.8"
+souvlaki = "0.8"
+url = "2"
+dirs = "5"
+notify = { version = "8", default-features = false }
+regex = "1"
+unicode-normalization = "0.1"
+sys-locale = "0.3"
+global-hotkey = "0.11"
+rfd = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = { version = "0.29", default-features = false }
+raw-window-handle = "0.6"
+windows-sys = { version = "0.59", features = ["Win32_System_Power", "Win32_UI_WindowsAndMessaging", "Win32_Foundation", "Win32_System_Com", "Win32_Graphics_Dwm", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_UI_Shell", "Win32_Graphics_Gdi"] }
+
+# Linux tray through D-Bus (StatusNotifierItem), without GTK
+[target.'cfg(target_os = "linux")'.dependencies]
+tray-icon = { version = "0.29", default-features = false, features = ["ksni"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+panic = "unwind"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# Optimized build that keeps the debug-only UI test steps
+[profile.prueba]
+inherits = "release"
+debug-assertions = true
+lto = false
+codegen-units = 16
+strip = false
