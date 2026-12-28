@@ -1,13 +1,87 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="110" alt="FudaAstra logo">
+
 # FudaAstra
+
+**A music player for the music on your computer, for Windows and Linux.**
+
+[![Release](https://img.shields.io/github/v/release/luis1eng/FudaAstra?color=8b5cf6)](../../releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-ec4899)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-x64-0ea5e9)
+![Linux](https://img.shields.io/badge/Linux-.deb%20%7C%20.tar.gz-f59e0b)
+![Rust](https://img.shields.io/badge/made%20with-Rust-e05d44)
 
 English · [Español](#español) · [Português](#português) · [Français](#français) · [Deutsch](#deutsch) · [Italiano](#italiano) · [Русский](#русский) · [Bahasa Indonesia](#bahasa-indonesia) · [中文](#中文) · [日本語](#日本語)
 
-A music player for the music on your computer, for Windows and Linux.
+<img src="docs/images/home.jpg" width="900" alt="FudaAstra home screen">
+
+</div>
+
+## Highlights
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Album cards that open on hover**<br>
+Year, length and the full tracklist, framed in the colors of the cover.
+
+<img src="docs/images/card-opens.gif" alt="An album card opening on hover">
+
+</td>
+<td width="50%" valign="top">
+
+**Synced lyrics**<br>
+From your `.lrc` files or lrclib.net, word by word as the song plays.
+
+<img src="docs/images/lyrics.gif" alt="Synced lyrics in the big view">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Albums and artists**<br>
+Every page takes its colors from the music.
+
+<img src="docs/images/album.jpg" alt="Album page">
+
+</td>
+<td valign="top">
+
+<img src="docs/images/artists.jpg" alt="Artists page">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Big view with the queue and autoplay**
+
+<img src="docs/images/now-playing.jpg" alt="Big view with the queue">
+
+</td>
+<td valign="top">
+
+**Mini player**, tray icon, media keys and custom shortcuts.
+
+<img src="docs/images/mini-player.png" alt="Mini player">
+
+</td>
+</tr>
+</table>
+
+Also: favorites, playlists with M3U import and export, equalizer, even volume, crossfade, sleep timer, tag and cover editor, playback speed, and 10 languages. Most audio formats play, through mpv.
+
+## Install
 
 - **Windows:** run `FudaAstra-<version>-setup.exe` from [Releases](../../releases), or unzip the portable `.zip` and open `FudaAstra.exe`.
 - **Linux:** install the `.deb`, or extract the `.tar.gz` and run `./fudaastra`. It needs `mpv`.
 - The first time, add the folder where you keep your music.
 - The only internet connection is to lrclib.net, to look up lyrics. You can turn it off in Settings.
+
+<sub>The screenshots use a made-up demo library.</sub>
 
 ## Español
 
